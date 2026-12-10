@@ -49,6 +49,7 @@ smry <- function(x) c(mean = mean(x), median = median(x),
 share_rows <- list()
 split_rows <- list()
 split_means_rows <- list()
+split_ci_rows <- list()
 tau_rows   <- list()
 
 for (m in names(fits)) {
@@ -56,6 +57,7 @@ for (m in names(fits)) {
   tot <- rowSums(t2)
   share_rows[[m]] <- smry((t2[, "tau_team"] + t2[, "tau_team_season"]) / tot)
   split_rows[[m]] <- colMeans(t2 / tot)     # mean four-way split per draw
+  split_ci_rows[[m]] <- as.vector(apply(t2 / tot, 2, smry))  # with 89% intervals
   v <- colMeans(sqrt(t2))^2                 # squared posterior means of tau
   split_means_rows[[m]] <- v / sum(v)       # split from posterior means
   tau_rows[[m]]   <- colMeans(sqrt(t2))     # posterior mean of each tau
@@ -66,6 +68,9 @@ split <- do.call(rbind, split_rows)
 colnames(split) <- c("constructor", "constructor_form", "driver", "driver_form")
 split_means <- do.call(rbind, split_means_rows)
 colnames(split_means) <- colnames(split)
+split_ci <- do.call(rbind, split_ci_rows)
+colnames(split_ci) <- as.vector(outer(names(smry(1)), colnames(split),
+                                      function(s, c) paste(c, s, sep = "_")))
 taus  <- do.call(rbind, tau_rows)
 
 cat("\nConstructor share of the random-effect variance (89% interval)\n")
@@ -78,7 +83,8 @@ cat("\nPosterior mean of the four standard deviations (tau)\n")
 print(round(taus, 3))
 
 dir.create("results", showWarnings = FALSE)
-write.csv(round(100 * share, 2), "results/table_A2_constructor_share.csv")
+write.csv(round(100 * share, 1), "results/table_A2_constructor_share.csv")
 write.csv(round(100 * split, 2), "results/variance_split.csv")
+write.csv(round(100 * split_ci, 1), "results/variance_split_ci.csv")
 write.csv(round(100 * split_means, 2), "results/variance_split_posterior_means.csv")
 write.csv(round(taus, 4),        "results/tau_means.csv")

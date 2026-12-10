@@ -14,8 +14,11 @@ paper. No model was refitted.
 
 | Script | Report | What it does |
 | :-- | :-- | :-- |
-| `R/01_variance_share.R` | Table A2 | Constructor share of the random-effect variance for the main model and the four non-finisher treatments of the paper's Appendix A |
+| `R/01_variance_share.R` | Table A2, Discussion | Constructor share of the random-effect variance for the main model and the four non-finisher treatments of the paper's Appendix A; four-way split of the variance (long-term constructor, constructor form, long-term driver, driver form) |
 | `R/02_constructor_2017.R` | Section 6 (2017 rule change) | Change in constructor form between consecutive seasons, to check whether 2016–2017 stands out |
+| `R/03_descriptives.R` | Data section, Table A1 | Descriptive statistics by season (races, wet races, street circuits, drivers, constructors, competitors, rows before and after removing non-finishers); drivers who raced for more than one constructor |
+| `R/04_presentation_examples.R` | Presentation | Alonso, Vandoorne and Verstappen in 2017 and 2018 split into driver and constructor parts, probabilities of finishing ahead; check of the 2021 driver skills against Figure 4 of the paper |
+| `R/05_movers_stayers.R` | Section 6.3, Figure A2 | Precision of long-term driver skill (width of the 89% credible interval) for drivers who moved between constructors and for drivers with few teammates, at the same number of finished races; regressions with 95% confidence intervals |
 | `python/start_vs_finish.py` | Appendix C | Starting position vs. finishing position per driver, with the starting position measured both as qualifying position and as actual starting grid position |
 
 Outputs are written to `results/` (CSV tables) and `figures/`.
@@ -29,6 +32,9 @@ pandas.
 sh setup.sh                          # downloads the authors' repository (~1.5 GB) into f1model/
 Rscript R/01_variance_share.R
 Rscript R/02_constructor_2017.R
+Rscript R/03_descriptives.R
+Rscript R/04_presentation_examples.R
+Rscript R/05_movers_stayers.R
 python3 python/start_vs_finish.py
 ```
 
@@ -46,7 +52,15 @@ R 4.3.3, Python 3.11 and pandas 3.0.
   base R, so `cmdstanr` does not need to be installed.
 - **Finishers** in `start_vs_finish.py` are defined as in the authors'
   `01_prep_data.R` (`compute_classified`): everyone placed at or above the last
-  driver with status "Finished" or "+n Lap(s)".
+  driver with status "Finished" or "+n Lap(s)". Applied to rows sorted by
+  finishing position, this gives 2,671 finisher rows. The authors' processed
+  data (`dat/f1_dat.rds`) contain 2,677: in the 2015 Russian Grand Prix
+  (2015, round 15) their rows are not sorted by finishing position, so six
+  retirements (Rosberg, Sainz, Ricciardo, Grosjean, Hülkenberg, Ericsson) are
+  marked as finished. `R/03_descriptives.R` reports the authors' numbers
+  (2,677), since these are the data the model was fitted to.
+- **Head-to-head probabilities** in `R/04_presentation_examples.R` use the
+  rank-ordered logit for two competitors, exp(θ_A) / (exp(θ_A) + exp(θ_B)).
 - **Pit-lane starts** (`grid = 0` in the Ergast data) are placed behind all
   other starters.
 

@@ -7,6 +7,9 @@ Data: Ergast tables in the replication package of van Kesteren & Bergkamp
 Finishers are defined as in the authors' 01_prep_data.R (compute_classified):
 within each race, everyone placed at or above the last driver whose status is
 "Finished" or "+n Lap(s)" counts as finished. Only these finishers are used.
+Rows are sorted by finishing position first, which gives 2,671 finisher rows;
+the authors' processed data contain 2,677 because six retirements in the 2015
+Russian Grand Prix are marked as finished there (see README).
 
 The starting position is measured in two ways:
   qualifying : qualifying position (qualifying.csv, column "position")
@@ -55,7 +58,7 @@ def load_finishers():
     qual = read("qualifying")[["raceId", "driverId", "position"]]
     res = res.merge(qual.rename(columns={"position": "quali_pos"}),
                     on=["raceId", "driverId"], how="left")
-    drivers = read("drivers")[["driverId", "driverRef", "surname"]]
+    drivers = read("drivers")[["driverId", "driverRef", "forename", "surname"]]
     res = res.merge(drivers, on="driverId")
 
     # classified finishers, as in compute_classified() of 01_prep_data.R
@@ -86,9 +89,10 @@ def analyse(fin, start_col, label):
     seasons = per_season.groupby("driverRef").agg(
         seasons=lambda s: len(s), seasons_worse=lambda s: int((s > 0).sum()))
 
-    out = d.groupby(["driverRef", "surname"]).agg(
+    out = d.groupby(["driverRef", "forename", "surname"]).agg(
         races=("raw", "size"),
         mean_start_rank=("start_rank", "mean"),
+        mean_finish_rank=("finish_rank", "mean"),
         raw_diff=("raw", "mean"),
         adj_diff=("adj", "mean"),
     ).reset_index().merge(seasons, left_on="driverRef", right_index=True)
