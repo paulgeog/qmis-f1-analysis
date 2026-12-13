@@ -14,12 +14,12 @@ paper. No model was refitted.
 
 | Script | Report | What it does |
 | :-- | :-- | :-- |
-| `R/01_variance_share.R` | Table A2, Discussion | Constructor share of the random-effect variance for the main model and the four non-finisher treatments of the paper's Appendix A; four-way split of the variance (long-term constructor, constructor form, long-term driver, driver form) |
-| `R/02_constructor_2017.R` | Section 6 (2017 rule change) | Change in constructor form between consecutive seasons, to check whether 2016–2017 stands out |
+| `R/01_variance_share.R` | Section 6.2.1, Tables A2 and A3 | Constructor share of the random-effect variance for the main model and the four non-finisher treatments of the paper's Appendix A; four-way split of the variance (long-term constructor, constructor form, long-term driver, driver form) |
+| `R/02_constructor_2017.R` | Section 6.2.3, Figure A1 | Change in constructor form between consecutive seasons, to check whether 2016–2017 stands out |
 | `R/03_descriptives.R` | Data section, Table A1 | Descriptive statistics by season (races, wet races, street circuits, drivers, constructors, competitors, rows before and after removing non-finishers); drivers who raced for more than one constructor |
 | `R/04_presentation_examples.R` | Presentation | Alonso, Vandoorne and Verstappen in 2017 and 2018 split into driver and constructor parts, probabilities of finishing ahead; check of the 2021 driver skills against Figure 4 of the paper |
 | `R/05_movers_stayers.R` | Section 6.3, Figure A2 | Precision of long-term driver skill (width of the 89% credible interval) for drivers who moved between constructors and for drivers with few teammates, at the same number of finished races; regressions with 95% confidence intervals |
-| `python/start_vs_finish.py` | Appendix C | Starting position vs. finishing position per driver, with the starting position measured both as qualifying position and as actual starting grid position |
+| `python/start_vs_finish.py` | Section 6.2.2, Table A4 | Starting position vs. finishing position per driver, with the starting position measured both as qualifying position and as actual starting grid position |
 
 Outputs are written to `results/` (CSV tables) and `figures/`.
 
